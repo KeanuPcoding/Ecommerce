@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keanu’s Store | Shop</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+body {background:#121212;color:#fff;display:flex;min-height:100vh;flex-direction:row;}
+.sidebar {width:220px;background:#000;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem 1rem;}
+.sidebar h1 {font-size:1.5rem;color:#1db954;margin-bottom:2rem;text-align:center;}
+.sidebar a {color:#b3b3b3;text-decoration:none;display:block;padding:0.6rem 1rem;border-radius:6px;transition:0.3s;}
+.sidebar a:hover, .sidebar a.active {background:#1db954;color:#fff;}
+.sidebar-footer {font-size:0.8rem;color:#555;text-align:center;}
+main {flex:1;display:flex;flex-direction:column;}
+.topbar {background:#181818;padding:1rem 2rem;text-align:center;border-bottom:1px solid #222;}
+.topbar h2 {font-size:1.2rem;}
+.topbar span {color:#1db954;font-weight:500;}
+.content {padding:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;}
+.product-card {background:#181818;padding:1rem;border-radius:12px;text-align:center;transition:0.3s;}
+.product-card:hover {transform:translateY(-5px);}
+.product-card img {width:100%;border-radius:10px;margin-bottom:0.5rem;}
+button {background:#1db954;border:none;padding:0.6rem 1.2rem;border-radius:6px;color:#fff;cursor:pointer;transition:0.3s;}
+button:hover {background:#17a74b;}
+@media(max-width:768px){body{flex-direction:column;}.sidebar{width:100%;flex-direction:row;overflow-x:auto;}.sidebar a{flex:1;text-align:center;}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div>
+    <h1>Keanu’s Store</h1>
+    <a href="index.html" class="active">🏠 Home</a>
+    <a href="cart.html">🛒 Cart</a>
+    <a href="checkout.html">💳 Checkout</a>
+  </div>
+  <div class="sidebar-footer">© 2025 Keanu’s Store</div>
+</div>
+
+<main>
+  <div class="topbar">
+    <h2>Welcome to <span>Keanu’s Football Collection</span></h2>
+  </div>
+  <div class="content" id="productContainer"></div>
+</main>
+
+<script>
+async function loadProducts() {
+  try {
+    const res = await fetch("http://localhost:4000/api/products");
+    if (!res.ok) throw new Error("Failed to fetch products");
+
+    const products = await res.json();
+    const container = document.getElementById("productContainer");
+    container.innerHTML = "";
+
+    products.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <img src="${p.image}" alt="${p.title}">
+        <h3>${p.title}</h3>
+        <p>${p.description}</p>
+        <p><strong>R${p.price}</strong></p>
+        <button onclick='addToCart(${p.id}, ${JSON.stringify(p.title)}, ${p.price}, ${JSON.stringify(p.image)})'>
+          Add to Cart
+        </button>
+      `;
+      container.appendChild(card);
+    });
+  } catch (err) {
+    console.error("Error loading products:", err);
+    document.getElementById("productContainer").innerHTML =
+      `<p style="color:#f00;text-align:center;">Failed to load products. Make sure the backend is running.</p>`;
+  }
+}
+
+function addToCart(id, name, price, image) {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const existing = cart.find(item => item.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ id, name, price, image, qty: 1 });
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("✅ Added to cart!");
+}
+
+// Load products on page load
+loadProducts();
+</script>
+
+</body>
+</html>

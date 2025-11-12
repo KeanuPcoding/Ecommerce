@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keanu’s Store | Cart</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:"Poppins",sans-serif;}
+body {background:#121212;color:#fff;display:flex;min-height:100vh;flex-direction:row;}
+.sidebar {width:220px;background:#000;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem 1rem;}
+.sidebar h1 {font-size:1.5rem;color:#1db954;margin-bottom:2rem;text-align:center;}
+.sidebar a {color:#b3b3b3;text-decoration:none;display:block;padding:0.6rem 1rem;border-radius:6px;transition:0.3s;}
+.sidebar a:hover,.sidebar a.active {background:#1db954;color:#fff;}
+.sidebar-footer {font-size:0.8rem;color:#555;text-align:center;}
+main {flex:1;display:flex;flex-direction:column;}
+.topbar {background:#181818;padding:1rem 2rem;text-align:center;border-bottom:1px solid #222;}
+.topbar h2 {font-size:1.2rem;}
+.topbar span {color:#1db954;font-weight:500;}
+.content {padding:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;max-height:70vh;overflow-y:auto;}
+.cart-item {background:#181818;padding:1rem;border-radius:12px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:0.3s;}
+.cart-item img {width:180px;height:auto;border-radius:10px;margin-bottom:0.5rem;}
+button {background:#1db954;border:none;padding:0.5rem 1rem;border-radius:6px;color:#fff;cursor:pointer;transition:0.3s;margin-top:5px;}
+button:hover {background:#17a74b;}
+.total {margin:20px 2rem;font-size:1.2rem;text-align:right;}
+.checkout-btn {display:block;margin:1rem 2rem;text-align:right;}
+.checkout-btn a {text-decoration:none;background:#1db954;color:#fff;padding:0.6rem 1.2rem;border-radius:8px;transition:0.3s;}
+.checkout-btn a:hover {background:#17a74b;}
+@media(max-width:768px){body{flex-direction:column;}.sidebar{width:100%;flex-direction:row;overflow-x:auto;}.sidebar a{flex:1;text-align:center;}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div>
+    <h1>Keanu’s Store</h1>
+    <a href="index.html">🏠 Home</a>
+    <a href="cart.html" class="active">🛒 Cart</a>
+    <a href="checkout.html">💳 Checkout</a>
+  </div>
+  <div class="sidebar-footer">© 2025 Keanu’s Store</div>
+</div>
+
+<main>
+  <div class="topbar">
+    <h2>Your <span>Shopping Cart</span></h2>
+  </div>
+  <div class="content" id="cartContainer"></div>
+  <div class="total" id="cartTotal"></div>
+  <div class="checkout-btn">
+    <a href="checkout.html">Proceed to Checkout →</a>
+  </div>
+</main>
+
+<script>
+async function loadCart() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const container = document.getElementById("cartContainer");
+  const totalEl = document.getElementById("cartTotal");
+  container.innerHTML = "";
+
+  if (cart.length === 0) {
+    container.innerHTML = "<p>Your cart is empty!</p>";
+    totalEl.textContent = "";
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:4000/api/products");
+    if (!res.ok) throw new Error("Failed to fetch products");
+    const products = await res.json();
+
+    let total = 0;
+
+    cart.forEach(item => {
+      const prod = products.find(p => p.id === item.id);
+      if (!prod) return;
+
+      if (!item.qty || item.qty < 1) item.qty = 1;
+      total += prod.price * item.qty;
+
+      const div = document.createElement("div");
+      div.className = "cart-item";
+      div.innerHTML = `
+        <img src="${prod.image}" alt="${prod.title}">
+        <h3>${prod.title}</h3>
+        <p>Price: R${prod.price}</p>
+        <p>Quantity: ${item.qty} 
+          <button onclick="changeQty('${item.id}', -1)">-</button> 
+          <button onclick="changeQty('${item.id}', 1)">+</button>
+        </p>
+        <button onclick="removeFromCart('${item.id}')">Remove</button>
+      `;
+      container.appendChild(div);
+    });
+
+    totalEl.textContent = `Total: R${total}`;
+  } catch (err) {
+    console.error("Error loading cart products:", err);
+    container.innerHTML = "<p style='color:red;'>Failed to load cart products.</p>";
+  }
+}
+
+function removeFromCart(id) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart = cart.filter(item => item.id !== id);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  loadCart();
+}
+
+function changeQty(id, delta) {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty = (item.qty || 1) + delta;
+  if (item.qty < 1) item.qty = 1;
+  localStorage.setItem("cart", JSON.stringify(cart));
+  loadCart();
+}
+
+loadCart();
+</script>
+
+</body>
+</html>

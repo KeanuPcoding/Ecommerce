@@ -1,0 +1,24 @@
+
+[
+  {
+    "id": 1,
+    "title": "Messi Hoodie",
+    "price": 400,
+    "image": "messi.png",
+    "description": "Official Messi fan hoodie."
+  },
+  {
+    "id": 2,
+    "title": "KDB Hoodie",
+    "price": 400,
+    "image": "kdb.png",
+    "description": "Stylish Kevin De Bruyne hoodie."
+  },
+  {
+    "id": 3,
+    "title": "Ronaldo Hoodie",
+    "price": 400,
+    "image": "ronaldo.png",
+    "description": "Official Cristiano Ronaldo fan hoodie."
+  }
+]
